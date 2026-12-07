@@ -1,32 +1,41 @@
 # Flash
-Flash is a Rails-like flash library written in PHP.
+Flash is a Rails-like flash library written in PHP. A flash message is set on one page and shown on the next, for
+example "User has been added." after a form saves and redirects. Messages are kept in `$_SESSION`, so a session must be
+started.
 
-##Installation (Composer)
-Simply add the following to composer.json 
-```json
-{
-	"require": {
-		"kevinkaske/flash": "dev-master"
-	}
-}
+## Installation (Composer)
+```shell
+composer require kevinkaske/flash
 ```
 
-Then run `composer install`. Composer will install the dependant libraries.
-
-##Uasge
-After some action is done call code similar to the following:
+## Usage
+After some action is done, set a message and put it in a category such as `notice` or `error`:
 ```php
-<? flash('notice', 'User has been added.'); ?>
+<?php flash('notice', 'User has been added.'); ?>
 ```
-This code is setting a flash message to be called on the next page and putting it in the "notice" category.
 
-On the next page (usually this goes in a layout page) use some code like the following:
+On the next page (usually in a layout), print the `notice` and `error` messages:
 ```php
-<? if(isFlashMessage()){ ?>
-  <div class="alert-message success">
-    <p><?= getFlash('notice'); ?></p>
-  </div>
-<? } ?>
+<?php echo flashMessages(); ?>
 ```
 
-You can (of course) change this anyway you see fit
+This prints each message that's set, escaped so text from visitors can't inject HTML:
+```html
+<div class="flash flash-notice" role="status">User has been added.</div>
+<div class="flash flash-error" role="alert">Something went wrong.</div>
+```
+
+Style them with the `flash`, `flash-notice` and `flash-error` classes.
+
+Reading messages doesn't clear them. Call `unsetFlash()` once they've been shown, so they don't appear again on the
+following page. ([Pooch](https://github.com/kevinkaske/pooch) does this for you after each page is rendered.)
+
+## Functions
+| Function | Description |
+| --- | --- |
+| `flash($type, $message)` | Sets a message of the given type. Calling it again with the same type adds to the message. |
+| `flashMessages()` | HTML for the `notice` and `error` messages, escaped. Doesn't clear them. |
+| `getFlash($type)` | The raw message of the given type, or `null`. Escape it before printing it in HTML. |
+| `isFlashMessage()` | True when any message is set. |
+| `isFlashMessageType($type)` | True when a message of the given type is set. |
+| `unsetFlash()` | Clears all messages. |

@@ -32,4 +32,24 @@ function isFlashMessage(){
 function isFlashMessageType($type){
 	return isset($_SESSION['flash'][$type]);
 }
+
+//HTML for any "notice" and "error" messages, escaped, ready to print in a layout
+//with "echo flashMessages();".
+//Reading the messages doesn't clear them: call unsetFlash() once they're shown
+//(Pooch does this after rendering the page).
+if(!function_exists('flashMessages')){
+	function flashMessages() {
+		$html = '';
+		$roles = array('notice' => 'status', 'error' => 'alert');
+		foreach($roles as $type => $role) {
+			$message = getFlash($type);
+			if(is_string($message) && $message !== '') {
+				$html .= '<div class="flash flash-'.$type.'" role="'.$role.'">'
+					.htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+					.'</div>'."\n";
+			}
+		}
+		return $html;
+	}
+}
 ?>
