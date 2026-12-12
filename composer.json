@@ -13,5 +13,8 @@
 	},
 	"autoload": {
 		"files": ["flash.php"]
+	},
+	"scripts": {
+		"test": "php tests/flash_test.php"
 	}
 }
