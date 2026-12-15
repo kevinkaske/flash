@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## v1.2.0 - 2026-12-14
 ### Added
 - `getFlashMessages($type)` returns the messages of a type as an array.
 
