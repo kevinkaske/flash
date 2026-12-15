@@ -27,18 +27,18 @@ function unsetFlash() {
 	}
 }
 
-//The messages of the given type, as a list of strings (empty when none are set).
+//The messages of the given type, as a list of non-empty strings (an empty array
+//when none are set).
 function getFlashMessages($type) {
 	if(!isset($_SESSION['flash'][$type])) {
 		return array();
 	}
 	$stored = $_SESSION['flash'][$type];
-	if(is_array($stored)) {
-		return array_values(array_map('strval', $stored));
-	}
 	// old format: a single string
-	$stored = (string)$stored;
-	return $stored === '' ? array() : array($stored);
+	if(!is_array($stored)) {
+		$stored = array($stored);
+	}
+	return array_values(array_filter(array_map('strval', $stored), 'strlen'));
 }
 
 //The messages of the given type joined with a space, or null when none are set.
@@ -51,11 +51,19 @@ function getFlash($type) {
 }
 
 function isFlashMessage(){
-	return isset($_SESSION['flash']);
+	if(!isset($_SESSION['flash']) || !is_array($_SESSION['flash'])) {
+		return false;
+	}
+	foreach(array_keys($_SESSION['flash']) as $type) {
+		if(isFlashMessageType($type)) {
+			return true;
+		}
+	}
+	return false;
 }
 
 function isFlashMessageType($type){
-	return isset($_SESSION['flash'][$type]);
+	return count(getFlashMessages($type)) > 0;
 }
 
 //HTML for any "notice" and "error" messages, one element per message, escaped,
@@ -68,9 +76,6 @@ if(!function_exists('flashMessages')){
 		$roles = array('notice' => 'status', 'error' => 'alert');
 		foreach($roles as $type => $role) {
 			foreach(getFlashMessages($type) as $message) {
-				if($message === '') {
-					continue;
-				}
 				$html .= '<div class="flash flash-'.$type.'" role="'.$role.'">'
 					.htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
 					.'</div>'."\n";

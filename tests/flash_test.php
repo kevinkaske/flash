@@ -80,6 +80,21 @@ $_SESSION['flash'] = array('notice' => 'Saved.');
 flash('notice', 'Saved.');
 check('a duplicate of an old string is skipped', array('Saved.'), getFlashMessages('notice'));
 
+// presence checks agree with the getters when only empty messages are stored
+foreach(array('empty old string' => '', 'empty list' => array(), 'list of empty strings' => array('')) as $name => $stored) {
+	reset_session();
+	$_SESSION['flash'] = array('notice' => $stored);
+	check("$name: isFlashMessage is false", false, isFlashMessage());
+	check("$name: isFlashMessageType is false", false, isFlashMessageType('notice'));
+	check("$name: getFlash is null", null, getFlash('notice'));
+	check("$name: flashMessages is empty", '', flashMessages());
+}
+reset_session();
+$_SESSION['flash'] = array('notice' => '', 'custom' => 'Hi.');
+check('isFlashMessage finds a message in any type', true, isFlashMessage());
+check('isFlashMessageType is true for the type with a message', true, isFlashMessageType('custom'));
+check('isFlashMessageType is false for the empty type', false, isFlashMessageType('notice'));
+
 // unsetFlash
 reset_session();
 flash('notice', 'Hi.');
